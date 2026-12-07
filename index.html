@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- Variabili colori -->
+    <style type="text/tailwindcss">
+      @theme {
+        --color-colore-accento: #f58220;
+        --color-colore-sfondo: #1c1e22;
+        --color-colore-sfondo-tasti: #2d3036;
+      }
+    </style>
+    <title>Calcolatrice</title>
+  </head>
+  <body class="flex flex-col items-center min-h-screen mt-10 bg-[#212121]">
+
+     <h1 class="text-gray-400 font-bold text-4xl m-10">Adesso facciamo i conti</h1>
+
+
+    <div
+      class="grid grid-cols-5 grid-rows-4 max-w-md gap-5 p-6 
+      rounded-xl bg-colore-sfondo font-semibold
+            border-t-2 border-l-2 border-white/20 
+            border-b-8 border-r-8 border-b-white/20 border-r-white/20
+             shadow-[5px_5px_8px_rgba(255,255,255,0.25)]
+            *:text-gray-300 *:rounded-xl *:p-4 *:bg-colore-sfondo-tasti *:hover:bg-colore-accento *:cursor-pointer
+            *:border-t *:border-l *:border-white/20 *:border-b-4 *:border-r-4 *:border-b-black/60 *:border-r-black/60
+            *:shadow-[3px_3px_0px_#0f1012]
+            *:active:translate-x-0.5 *:active:translate-y-0.5*:active:shadow-none
+            *:transition-all *:duration-75">
+
+      <button data-numero="9">9</button>
+      <button data-numero="8">8</button>
+      <button data-numero="7">7</button>
+      <button data-operazione="+">+</button>
+      <button data-operazione="/">/</button>
+
+      <button data-numero="6">6</button>
+      <button data-numero="5">5</button>
+      <button data-numero="4">4</button>
+      <button data-operazione="-">-</button>
+      <button data-operazione="-">-</button>
+
+      <button data-numero="3">3</button>
+      <button data-numero="2">2</button>
+      <button data-numero="1">1</button>
+      <button data-operazione="X">X</button>
+      <button data-azione="indietro">⌫</button>
+
+      <button data-azione="cancella">C</button>
+      <button data-numero="0">0</button>
+     
+      <button data-numero =".">.</button>
+      <button data-azione="uguale">=</button>
+    </div>
+    <div class="flex flex-col max-w-lg  items-center mt-4 text-2xl p-4 
+    rounded-2xl bg-colore-sfondo inset-shadow-2xs inset-shadow-gray-500  text-gray-300 shadow-[5px_5px_8px_rgba(255,255,255,0.25)]
+    border-b-2 border-b-gray-500">
+      <p id="espressione" class="text-gray-500 h-auto"></p>
+      <p>Totale = <span id="totale">0</span></p>
+    </div>
+
+    <ol id="cronologia"></ol>
+
+    <script>
+      const totale = document.getElementById("totale");
+      const numeri = document.querySelectorAll("[data-numero]");
+      const espressione = document.getElementById("espressione");
+
+      let numeroCorrente = "";
+      let primoNumero = null;
+      let operazione = null;
+
+      numeri.forEach((bottone) => {
+        bottone.addEventListener("click", () => {
+           
+           if (bottone.dataset.numero === "." && (numeroCorrente === "" || numeroCorrente.includes("."))) return;
+            
+           numeroCorrente += bottone.dataset.numero;
+          if (operazione === null) {
+            espressione.textContent = numeroCorrente;
+            totale.textContent = "0";
+          } else {
+            espressione.textContent = `${primoNumero} ${operazione} ${numeroCorrente}`;
+          }
+        });
+      });
+
+      const operazioni = document.querySelectorAll("[data-operazione]");
+
+      operazioni.forEach((bottone) => {
+        bottone.addEventListener("click", () => {
+          primoNumero = Number(numeroCorrente);
+          operazione = bottone.dataset.operazione;
+          espressione.textContent = `${primoNumero} ${operazione}`;
+          numeroCorrente = "";
+        });
+      });
+
+      const uguale = document.querySelector('[data-azione ="uguale"]');
+
+      uguale.addEventListener("click", () => {
+        const secondoNumero = Number(numeroCorrente);
+        let risultato;
+
+        switch (operazione) {
+          case "+":
+            risultato = primoNumero + secondoNumero;
+
+            break;
+          case "-":
+            risultato = primoNumero - secondoNumero;
+
+            break;
+          case "X":
+            risultato = primoNumero * secondoNumero;
+
+            break;
+          case "/":
+            risultato = primoNumero / secondoNumero;
+
+            break;
+        }
+        espressione.textContent = `${primoNumero} ${operazione} ${secondoNumero} = ${Number(risultato.toFixed(2))} `;
+        totale.textContent =  Number( risultato.toFixed(2));
+
+        
+        
+        const cronologia = document.getElementById("cronologia");
+        const riga = document.createElement("li");
+            riga.textContent = espressione.textContent;
+            riga.classList = "p-2 border-b border-b-gray-200 text-gray-300"
+            cronologia.appendChild(riga);
+
+            numeroCorrente = "";
+            operazione = null;
+           
+
+
+            
+      });
+
+      const cancella = document.querySelector('[data-azione ="cancella"]');
+
+      cancella.addEventListener("click", () => {
+        espressione.textContent = "";
+        numeroCorrente = "";
+        primoNumero = null;
+        operazione = null;
+        totale.textContent = "0";
+      });
+
+      const indietro = document.querySelector('[data-azione = "indietro"]')
+      indietro.addEventListener("click", () => {
+        numeroCorrente = numeroCorrente.slice(0,-1);
+         if (operazione === null) {
+            espressione.textContent = numeroCorrente;
+            totale.textContent = "0";
+          } else {
+            espressione.textContent = `${primoNumero} ${operazione} ${numeroCorrente}`;
+          }
+
+
+      })
+    </script>
+  </body>
+</html>
